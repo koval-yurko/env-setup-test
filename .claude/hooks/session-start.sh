@@ -8,6 +8,13 @@ set -uo pipefail
 
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
+# Approve the committed .envrc, so `direnv exec .` works without a manual
+# `direnv allow`. direnv keys approval on the file's content, so this runs
+# every session to cover .envrc changes too.
+if command -v direnv >/dev/null && [ -f .envrc ]; then
+  direnv allow . || echo "session-start: direnv allow failed" >&2
+fi
+
 if [ -z "${TF_TOKEN_app_terraform_io:-}" ] || [ -z "${TF_CLOUD_ORGANIZATION:-}" ] || [ -z "${TF_CLOUD_PROJECT:-}" ]; then
   echo "session-start: HCP Terraform variables not set, skipping terraform init" >&2
   exit 0
