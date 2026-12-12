@@ -42,19 +42,20 @@ Plan and apply run on HCP Terraform workers, not in the sandbox. The workers do 
 - **Dynamic credentials (recommended):** set the env vars `TFC_AWS_PROVIDER_AUTH=true` and `TFC_AWS_RUN_ROLE_ARN=<role ARN>`. The role trusts the HCP Terraform OIDC provider. No static key is stored.
 - **Static keys:** set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` as **sensitive** env vars. `make tf-varset` does this for you from the sandbox environment.
 
-The sandbox AWS keys stay in use for the Go app, `make aws-whoami` and `make ssm-*`. The region and the parameter name reach the remote run through `terraform/probe.auto.tfvars`. `make tf-vars` writes this git-ignored file from `AWS_REGION` and `SSM_PARAM_NAME`, because remote runs do not get `TF_VAR_*` env vars.
+The sandbox AWS keys stay in use for the Go app, `make aws-whoami` and `make ssm-*`. The parameter's region and name reach the remote run through `terraform/probe.auto.tfvars`. `make tf-vars` writes this git-ignored file from `SSM_REGION` and `SSM_PARAM_NAME`, because remote runs do not get `TF_VAR_*` env vars.
 
 | Variable | Kind | Used by | Example in `.env.example` |
 |----------|------|---------|---------------------------|
 | `PORT` | runtime | Go app | `8080` |
 | `PROBE_SECRET` | runtime | Go app, shown on the page | `dummy-secret-from-dotenv` |
 | `GITHUB_TOKEN` | runtime | Go app, calls the GitHub API | `github_pat_...` |
-| `AWS_REGION` | runtime + infra | Go app, AWS CLI, Terraform | `eu-central-1` |
+| `AWS_REGION` | runtime + infra | Go app, AWS CLI (all but SSM, see `SSM_REGION`) | `eu-central-1` |
 | `AWS_ACCESS_KEY_ID` | infra | AWS CLI, Terraform, Go app | `AKIA...` or `ASIA...` |
 | `AWS_SECRET_ACCESS_KEY` | infra | AWS CLI, Terraform, Go app | never shown |
 | `AWS_SESSION_TOKEN` | infra, only for temporary keys | AWS CLI, Terraform, Go app | never shown |
 | `AWS_CONFIG_FILE`, `AWS_SHARED_CREDENTIALS_FILE` | infra | AWS CLI, Terraform | `/dev/null` |
 | `SSM_PARAM_NAME` | runtime + infra | Go app, Makefile, Terraform | `/secret-probe/test/probe-param` |
+| `SSM_REGION` | runtime + infra | Go app, Makefile, Terraform: the region of the SSM parameter. `AWS_REGION` is for everything else | `eu-west-1` |
 | `TF_TOKEN_app_terraform_io` | infra | Terraform, Go app | never shown |
 | `TF_CLOUD_ORGANIZATION` | infra | Terraform, Go app | `my-test-org` |
 | `TF_CLOUD_PROJECT` | infra | Terraform, Go app | `secret-probe` |
@@ -93,7 +94,7 @@ Infra (the Makefile):
 |---------|--------------|
 | `make aws-whoami` | `aws sts get-caller-identity` with the project keys |
 | `make tf-check` | Stops if `TF_TOKEN_app_terraform_io`, `TF_CLOUD_ORGANIZATION` or `TF_CLOUD_PROJECT` is missing. All `tf-*` targets run it first |
-| `make tf-vars` | Writes `terraform/probe.auto.tfvars` from `SSM_PARAM_NAME` and `AWS_REGION` |
+| `make tf-vars` | Writes `terraform/probe.auto.tfvars` from `SSM_PARAM_NAME` and `SSM_REGION` |
 | `make tf-varset` | Makes or updates the HCP variable set `secret-probe-aws`, attaches it to `TF_CLOUD_PROJECT`, and copies `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (sensitive) and `AWS_REGION` from the environment into it |
 | `make tf-init` | `terraform init`, connects to HCP Terraform. In a project with no tagged workspace yet, use `make tf-init WS=<name>`: it makes the first workspace |
 | `make tf-ws WS=<name>` | Selects the workspace, or creates it in `TF_CLOUD_PROJECT` with the tag `secret-probe`. Without `WS`, lists the workspaces |

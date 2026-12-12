@@ -29,11 +29,11 @@ provider "aws" {
 }
 
 # param_name and region come from probe.auto.tfvars, which `make tf-vars` writes
-# from SSM_PARAM_NAME and AWS_REGION. Remote runs upload *.auto.tfvars files but
+# from SSM_PARAM_NAME and SSM_REGION (the region of the parameter). Remote runs upload *.auto.tfvars files but
 # not TF_VAR_* environment variables.
 variable "region" {
   type    = string
-  default = "eu-central-1"
+  default = "eu-west-1"
 }
 
 variable "param_name" {
