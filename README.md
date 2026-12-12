@@ -49,7 +49,7 @@ The sandbox AWS keys stay in use for the Go app, `make aws-whoami` and `make ssm
 | `PORT` | runtime | Go app | `8080` |
 | `PROBE_SECRET` | runtime | Go app, shown on the page | `dummy-secret-from-dotenv` |
 | `GITHUB_TOKEN` | runtime | Go app, calls the GitHub API | `github_pat_...` |
-| `AWS_REGION` | runtime + infra | Go app, AWS CLI, Terraform | `eu-west-1` |
+| `AWS_REGION` | runtime + infra | Go app, AWS CLI, Terraform | `eu-central-1` |
 | `AWS_ACCESS_KEY_ID` | infra | AWS CLI, Terraform, Go app | `AKIA...` or `ASIA...` |
 | `AWS_SECRET_ACCESS_KEY` | infra | AWS CLI, Terraform, Go app | never shown |
 | `AWS_SESSION_TOKEN` | infra, only for temporary keys | AWS CLI, Terraform, Go app | never shown |
