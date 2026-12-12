@@ -48,3 +48,15 @@ func TestAWSCredSource(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestSSMRegionPrefersSSMRegion(t *testing.T) {
+	t.Setenv("AWS_REGION", "eu-central-1")
+	t.Setenv("SSM_REGION", "eu-west-1")
+	if got := ssmRegion(); got != "eu-west-1" {
+		t.Fatalf("ssmRegion() = %q, want eu-west-1", got)
+	}
+	t.Setenv("SSM_REGION", "")
+	if got := ssmRegion(); got != "eu-central-1" {
+		t.Fatalf("ssmRegion() without SSM_REGION = %q, want eu-central-1", got)
+	}
+}

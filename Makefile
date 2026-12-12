@@ -3,9 +3,13 @@
 # direnv hook, cd into the repo; in scripts and agents, run `direnv exec . make <target>`.
 SSM_PARAM_NAME ?= /secret-probe/test/probe-param
 AWS_REGION ?= eu-central-1
+# Region of the SSM parameter (secrets). AWS_REGION is for everything else.
+SSM_REGION ?= eu-west-1
 TF := terraform -chdir=terraform
 # Ignore the host's ~/.terraformrc (dev_overrides, mirrors); this project needs none.
 export TF_CLI_CONFIG_FILE ?= /dev/null
+# Skip the HashiCorp update check (checkpoint-api.hashicorp.com); sandboxes block it.
+export CHECKPOINT_DISABLE ?= 1
 
 .PHONY: aws-whoami tf-check tf-vars tf-varset tf-init tf-ws tf-plan tf-apply tf-destroy ssm-get ssm-put
 
@@ -20,7 +24,7 @@ tf-check:
 
 # Remote runs upload *.auto.tfvars, not TF_VAR_* env vars.
 tf-vars:
-	@printf 'param_name = "%s"\nregion     = "%s"\n' "$(SSM_PARAM_NAME)" "$(AWS_REGION)" > terraform/probe.auto.tfvars
+	@printf 'param_name = "%s"\nregion     = "%s"\n' "$(SSM_PARAM_NAME)" "$(SSM_REGION)" > terraform/probe.auto.tfvars
 
 # First run in an empty project: `make tf-init WS=<name>`. Terraform asks for a
 # workspace name when no workspace has the tag yet; WS answers that prompt.
@@ -47,8 +51,8 @@ tf-destroy: tf-check tf-vars
 	$(TF) destroy -input=false -auto-approve
 
 ssm-get:
-	aws ssm get-parameter --name "$(SSM_PARAM_NAME)" --query Parameter.Value --output text
+	aws ssm get-parameter --region "$(SSM_REGION)" --name "$(SSM_PARAM_NAME)" --query Parameter.Value --output text
 
 ssm-put: aws-whoami
 	@test -n "$(VALUE)" || { echo "usage: make ssm-put VALUE=..."; exit 1; }
-	aws ssm put-parameter --name "$(SSM_PARAM_NAME)" --value "$(VALUE)" --type String --overwrite
+	aws ssm put-parameter --region "$(SSM_REGION)" --name "$(SSM_PARAM_NAME)" --value "$(VALUE)" --type String --overwrite

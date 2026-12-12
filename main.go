@@ -159,19 +159,33 @@ func awsIdentityRow(fromFile map[string]bool) row {
 	return row{"AWS identity", id.Arn, "account " + id.Account + "; " + src, true}
 }
 
+// ssmRegion is the region of the SSM parameter: SSM_REGION, else AWS_REGION.
+func ssmRegion() string {
+	if r := os.Getenv("SSM_REGION"); r != "" {
+		return r
+	}
+	return os.Getenv("AWS_REGION")
+}
+
 func ssmRow() row {
 	name := os.Getenv("SSM_PARAM_NAME")
 	if name == "" {
 		return row{"SSM parameter", "missing", "SSM_PARAM_NAME is not set", false}
 	}
-	out, err := awsCLI("ssm", "get-parameter", "--name", name, "--query", "Parameter.Value", "--output", "text")
+	args := []string{"ssm", "get-parameter", "--name", name, "--query", "Parameter.Value", "--output", "text"}
+	detail := name
+	if r := ssmRegion(); r != "" {
+		args = append(args, "--region", r)
+		detail = name + " in " + r
+	}
+	out, err := awsCLI(args...)
 	if err != nil {
 		if strings.Contains(err.Error(), "ParameterNotFound") {
-			return row{"SSM parameter", "not found", name, false}
+			return row{"SSM parameter", "not found", detail, false}
 		}
 		return row{"SSM parameter", "error", err.Error(), false}
 	}
-	return row{"SSM parameter", out, name, true}
+	return row{"SSM parameter", out, detail, true}
 }
 
 var page = template.Must(template.New("page").Parse(`<!doctype html>
