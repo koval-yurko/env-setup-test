@@ -33,6 +33,7 @@ The project has 2 kinds of secrets:
 - `AWS_CONFIG_FILE=/dev/null` and `AWS_SHARED_CREDENTIALS_FILE=/dev/null` stop a fallback to the personal `~/.aws` profiles of the host. If the keys are missing, the AWS rows fail. They never use another account.
 - The **Terraform token** is `TF_TOKEN_app_terraform_io`. `TF_CLOUD_ORGANIZATION` and `TF_CLOUD_PROJECT` select the organization and the project. The project can hold any number of workspaces. Terraform finds them by the tag `secret-probe`, and `make tf-ws WS=<name>` selects one or creates it in the project. Nobody must run `terraform login`. `make tf-*` stops if one of these 3 variables is missing, so Terraform never falls back to a personal token in `~/.terraform.d/credentials.tfrc.json`.
 - `TF_CLI_CONFIG_FILE=/dev/null` stops Terraform from reading the host's `~/.terraformrc`. The Makefile sets it by default.
+- `CHECKPOINT_DISABLE=1` stops Terraform from calling `checkpoint-api.hashicorp.com` for update checks. The Makefile sets it by default.
 
 #### AWS keys for remote runs
 
@@ -48,7 +49,7 @@ The sandbox AWS keys stay in use for the Go app, `make aws-whoami` and `make ssm
 | `PORT` | runtime | Go app | `8080` |
 | `PROBE_SECRET` | runtime | Go app, shown on the page | `dummy-secret-from-dotenv` |
 | `GITHUB_TOKEN` | runtime | Go app, calls the GitHub API | `github_pat_...` |
-| `AWS_REGION` | runtime + infra | Go app, AWS CLI, Terraform | `eu-central-1` |
+| `AWS_REGION` | runtime + infra | Go app, AWS CLI, Terraform | `eu-west-1` |
 | `AWS_ACCESS_KEY_ID` | infra | AWS CLI, Terraform, Go app | `AKIA...` or `ASIA...` |
 | `AWS_SECRET_ACCESS_KEY` | infra | AWS CLI, Terraform, Go app | never shown |
 | `AWS_SESSION_TOKEN` | infra, only for temporary keys | AWS CLI, Terraform, Go app | never shown |
@@ -58,6 +59,7 @@ The sandbox AWS keys stay in use for the Go app, `make aws-whoami` and `make ssm
 | `TF_CLOUD_ORGANIZATION` | infra | Terraform, Go app | `my-test-org` |
 | `TF_CLOUD_PROJECT` | infra | Terraform, Go app | `secret-probe` |
 | `TF_CLI_CONFIG_FILE` | infra | Terraform | `/dev/null` |
+| `CHECKPOINT_DISABLE` | infra | Terraform | `1` |
 
 ### The web page
 

@@ -2,10 +2,12 @@
 # from the factory). direnv (.envrc) loads .env into it: in a shell with the
 # direnv hook, cd into the repo; in scripts and agents, run `direnv exec . make <target>`.
 SSM_PARAM_NAME ?= /secret-probe/test/probe-param
-AWS_REGION ?= eu-central-1
+AWS_REGION ?= eu-west-1
 TF := terraform -chdir=terraform
 # Ignore the host's ~/.terraformrc (dev_overrides, mirrors); this project needs none.
 export TF_CLI_CONFIG_FILE ?= /dev/null
+# Skip the HashiCorp update check (checkpoint-api.hashicorp.com); sandboxes block it.
+export CHECKPOINT_DISABLE ?= 1
 
 .PHONY: aws-whoami tf-check tf-vars tf-varset tf-init tf-ws tf-plan tf-apply tf-destroy ssm-get ssm-put
 

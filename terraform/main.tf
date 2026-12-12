@@ -33,7 +33,7 @@ provider "aws" {
 # not TF_VAR_* environment variables.
 variable "region" {
   type    = string
-  default = "eu-central-1"
+  default = "eu-west-1"
 }
 
 variable "param_name" {
